@@ -1,0 +1,28 @@
+[package]
+name = "profesor"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Tools for teaching university courses: randomized exams, LaTeX documents and an autograder"
+publish = false
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4.5", features = ["derive"] }
+csv = "1"
+jiff = "0.2"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tempfile = "3"
+thiserror = "2"
+toml = "0.8"
+walkdir = "2"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[lints.clippy]
+all = "warn"
+
+[profile.release]
+debug = false
