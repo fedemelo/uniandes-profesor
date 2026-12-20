@@ -1,0 +1,26 @@
+.DS_Store
+__pycache__/
+.build/
+_minted*/
+
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.compile.log
+*.fdb_latexmk
+*.fls
+*.listing
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+
+# An offering's submissions, scratch work and results hold student data
+example/*/autograder/
+
+# Generated from the example
+example/*/course-docs/
+example/*/exams/*/output/
+target/
