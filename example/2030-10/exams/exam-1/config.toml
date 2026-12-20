@@ -1,0 +1,15 @@
+[exam]
+name = "1"
+title = "Examen de ejemplo"
+date = "1 de marzo de 2030"
+num_students = 8
+seed = 0
+
+# q3 builds on q2, so it never appears before it.
+[prerequisites]
+q3 = ["q2"]
+
+[exam.grid]
+q1 = "blank"
+q2 = "own_page"
+q3 = "inline"

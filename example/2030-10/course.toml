@@ -1,0 +1,8 @@
+[course]
+code = "ISIS-0000"
+name = "Curso de ejemplo"
+section = 1
+semester = "2030-10"
+department = 'Departamento de Ingeniería\\de Sistemas y Computación'
+professor = "Nombre Apellido"
+packages = ["fmbdalgo"]  # loaded by every homework and quiz that the scaffolds create
