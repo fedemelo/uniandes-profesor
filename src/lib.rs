@@ -4,3 +4,4 @@ pub mod course;
 pub mod exams;
 mod files;
 pub mod latex;
+pub mod scaffold;
