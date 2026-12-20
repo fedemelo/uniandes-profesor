@@ -2,3 +2,4 @@
 
 pub mod course;
 mod files;
+pub mod latex;
