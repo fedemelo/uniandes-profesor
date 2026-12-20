@@ -1,5 +1,6 @@
 //! Tools for teaching university courses: randomized exams, LaTeX documents and an autograder.
 
 pub mod course;
+pub mod exams;
 mod files;
 pub mod latex;
