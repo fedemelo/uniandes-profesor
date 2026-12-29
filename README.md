@@ -49,6 +49,8 @@ Desde esa carpeta:
 
 Los estilos propios de un curso van en `<curso>/latex/`.
 
+Lo que no cambia entre semestres va en la carpeta del curso, por ejemplo `<curso>/course-docs/`, y se compila desde cualquier semestre. Para cambiarlo sin alterar los semestres pasados, se copia a la misma ruta dentro del semestre nuevo y se edita ahí: esa versión tiene prioridad.
+
 `make clean` borra solo los residuos de LaTeX.
 
 ## Tests
