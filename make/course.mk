@@ -32,8 +32,11 @@ define biber_compile
 	$(call compile,$(1),$(2),$(3))
 endef
 
-# course-docs/<name>/<name>.tex; one that loads biblatex also needs a biber pass.
-COURSE_DOCS := $(foreach d,$(wildcard course-docs/*/),$(if $(wildcard $(d)$(notdir $(d:/=)).tex),$(notdir $(d:/=))))
+# course-docs/<name>/<name>.tex, in this offering or in its course's folder when every semester shares
+# it. The offering's version wins. One that loads biblatex also needs a biber pass.
+COURSE_DOC_ROOTS := course-docs ../course-docs
+COURSE_DOCS := $(sort $(foreach d,$(wildcard $(addsuffix /*/,$(COURSE_DOC_ROOTS))),$(if $(wildcard $(d)$(notdir $(d:/=)).tex),$(notdir $(d:/=)))))
+course_doc_src = $(patsubst %/,%,$(dir $(firstword $(wildcard $(foreach r,$(COURSE_DOC_ROOTS),$(r)/$(1)/$(1).tex)))))
 GUIDES := $(notdir $(wildcard $(BASE)/guides/*))
 doc_compile = $(if $(shell grep -l biblatex $(1)/$(3).tex),$(call biber_compile,$(1),$(2),$(3)),$(call compile,$(1),$(2),$(3)))
 
@@ -58,9 +61,14 @@ $(foreach d,$(PROJECT_DIRS),$(eval PROJECT_DIR_$(word 2,$(subst -, ,$(notdir $(d
 .PHONY: course-docs guides hws qzs pys clean grade complexity split-cases autograder-image $(COURSE_DOCS) $(GUIDES)
 
 $(COURSE_DOCS):
-	$(call doc_compile,course-docs/$@,course-docs/$@,$@)
+	mkdir -p course-docs/$@
+	$(call doc_compile,$(call course_doc_src,$@),course-docs/$@,$@)
 
 course-docs: $(COURSE_DOCS)
+
+# Any other document, compiled next to its source: make resources/N2/labs/l3/n2-l3.pdf
+%.pdf: %.tex
+	cd $(dir $<) && $(TEX) $(notdir $<)
 
 # Guides shared by every course, built with this offering's header.
 $(GUIDES):
