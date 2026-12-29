@@ -86,14 +86,12 @@ impl Offering {
         self.root.join(".build")
     }
 
-    /// Where an `\input` path may start: this offering, the repository holding every course (so one
-    /// course can reuse another's questions), or this base repository.
+    /// Where an `\input` path may start: this offering, its course (for material every semester
+    /// shares), the repository holding every course (so one course can reuse another's questions),
+    /// or this base repository. The first match wins, so an offering can replace shared material
+    /// without changing it for past semesters.
     fn tex_roots(&self) -> Vec<PathBuf> {
-        let courses = self.root.ancestors().nth(2).map(Path::to_path_buf);
-        [Some(self.root.clone()), courses, Some(base_root().to_path_buf())]
-            .into_iter()
-            .flatten()
-            .collect()
+        self.root.ancestors().take(3).chain([base_root()]).map(Path::to_path_buf).collect()
     }
 
     #[must_use]
@@ -164,6 +162,26 @@ mod tests {
 
         assert_eq!(offering.root, root.canonicalize().unwrap());
         assert_eq!(offering.header_text(), "ISIS-0000, 1 -- Curso de ejemplo");
+    }
+
+    #[test]
+    fn an_offering_can_replace_material_its_course_shares() {
+        let tmp = tempfile::tempdir().unwrap();
+        let course = tmp.path().join("algorithms");
+        let offering_root = course.join("2030-10");
+        fs::create_dir_all(&offering_root).unwrap();
+        fs::copy(
+            base_root().join("example/2030-10").join(CONFIG_NAME),
+            offering_root.join(CONFIG_NAME),
+        )
+        .unwrap();
+        fs::write(course.join("guide.tex"), "shared").unwrap();
+        let offering = Offering::containing(&offering_root).unwrap();
+        let found = || fs::read_to_string(offering.find_tex("guide.tex").unwrap()).unwrap();
+
+        assert_eq!(found(), "shared");
+        fs::write(offering_root.join("guide.tex"), "this semester's").unwrap();
+        assert_eq!(found(), "this semester's");
     }
 
     #[test]
