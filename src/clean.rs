@@ -10,7 +10,7 @@ use std::path::Path;
 use anyhow::Result;
 use walkdir::{DirEntry, WalkDir};
 
-use crate::files::has_extension;
+use crate::files::{PRIVATE_DIR, has_extension};
 
 const BYPRODUCT_EXTENSIONS: [&str; 18] = [
     "aux",
@@ -32,7 +32,7 @@ const BYPRODUCT_EXTENSIONS: [&str; 18] = [
     "toc",
     "log",
 ];
-const SKIPPED_DIRS: [&str; 3] = [".git", "student-submissions", "autograder"];
+const SKIPPED_DIRS: [&str; 4] = [".git", PRIVATE_DIR, "student-submissions", "autograder"];
 
 /// Cleans everything under `root` and returns how many files and directories it deleted.
 pub fn clean(root: &Path) -> Result<usize> {

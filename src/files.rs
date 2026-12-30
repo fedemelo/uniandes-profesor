@@ -5,6 +5,9 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 
+/// Everything about students lives in directories with this name, and nothing else does.
+pub const PRIVATE_DIR: &str = "estudiantes";
+
 /// The paths directly inside a directory, sorted.
 pub fn sorted_entries(directory: &Path) -> Result<Vec<PathBuf>> {
     let mut entries = fs::read_dir(directory)
