@@ -86,17 +86,28 @@ impl Offering {
         self.root.join(".build")
     }
 
-    /// Where an `\input` path may start: this offering, its course (for material every semester
-    /// shares), the repository holding every course (so one course can reuse another's questions),
-    /// or this base repository. The first match wins, so an offering can replace shared material
-    /// without changing it for past semesters.
+    /// This offering, its course (for material every semester shares) and the repository holding
+    /// every course (so one course can reuse another's).
+    fn material_roots(&self) -> impl Iterator<Item = &Path> {
+        self.root.ancestors().take(3)
+    }
+
+    /// Where an `\input` path may start: any place with material, or this base repository. The first
+    /// match wins, so an offering can replace shared material without changing it for past semesters.
     fn tex_roots(&self) -> Vec<PathBuf> {
-        self.root.ancestors().take(3).chain([base_root()]).map(Path::to_path_buf).collect()
+        self.material_roots().chain([base_root()]).map(Path::to_path_buf).collect()
     }
 
     #[must_use]
     pub fn find_tex(&self, name: &str) -> Option<PathBuf> {
         self.tex_roots().into_iter().map(|root| root.join(name)).find(|path| path.is_file())
+    }
+
+    /// A file of this offering, its course or the repository holding every course. The first match
+    /// wins, so an offering can replace shared material without changing it for past semesters.
+    #[must_use]
+    pub fn find_material(&self, name: &str) -> Option<PathBuf> {
+        self.material_roots().map(|root| root.join(name)).find(|path| path.is_file())
     }
 
     /// The offering's path to a file inside it, as written in an `\input`.
