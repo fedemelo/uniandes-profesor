@@ -10,6 +10,7 @@ El material de cada curso (preguntas, soluciones, anuncios) vive en otro reposit
 |---|---|
 | `src/exams/` | Genera un examen distinto por estudiante a partir de un banco de preguntas: varía las preguntas y su orden, y respeta dependencias entre ellas ([docs](docs/exams.md)) |
 | `src/autograder/` | Califica tareas y proyectos en Python, Java o C dentro de contenedores de Docker sin red ([docs](docs/autograder.md)) |
+| `src/brightspace/` | Construye el paquete que crea el curso en Bloque Neón ([docs](docs/bloque-neon.md)) |
 | `src/scaffold.rs` | Crea la estructura de una [tarea](docs/homework.md) o un [quiz](docs/quizzes.md) |
 | `latex/` | Clases para exámenes y documentos, cuadrículas, lista de asistencia |
 | `guides/` | Guías para estudiantes: LaTeX y documentos con contenido matemático |
@@ -46,6 +47,7 @@ Desde esa carpeta:
 | Guías | `make latex-intro` | `make guides` |
 | Anuncio en Markdown, al portapapeles como texto enriquecido | `make ruta/al/anuncio.md` | |
 | Calificar | `make grade A=2-dividir-y-conquistar` | |
+| Paquete para Bloque Neón | | `make bloque-neon` |
 
 Los estilos propios de un curso van en `<curso>/latex/`.
 
