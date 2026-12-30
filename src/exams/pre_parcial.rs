@@ -28,7 +28,7 @@ struct PreParcialConfig {
     versions: Vec<String>,
     /// Replaces the default "Ejemplo de examen N".
     document_title: Option<String>,
-    /// Whether to print the instructions and the integrity block.
+    /// Whether to print the reference to the exam policies and the name line.
     #[serde(default = "default_exam_rules")]
     exam_rules: bool,
     #[serde(default)]

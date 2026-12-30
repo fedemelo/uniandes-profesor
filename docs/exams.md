@@ -35,6 +35,10 @@ Question files use the `exam` document class (`latex/exam.cls`): wrap each
 question in `\begin{halfpage}...\end{halfpage}` (keeps two questions per page)
 and write it as `\question{décimas}{enunciado}`.
 
+The header doesn't repeat the exam rules: it says that the exam follows the section's exam policies,
+published in Bloque Neón, and leaves a line for the name. The first question follows on the same page.
+The rules live in the offering, in `course-docs/exam-policies/`.
+
 ## Building
 
 `make examN` — e.g. `make exam1` runs `exams/exam-1/config.toml` through
@@ -47,8 +51,8 @@ location).
 ## Pre-parciales
 
 A pre-parcial is a mock exam handed out as practice material, not a graded
-exam. It reuses the exam's look and feel (`latex/exam.cls`, same header,
-integrity block, instructions) but its generator (`profesor pre-parcial`)
+exam. It reuses the exam's look and feel (`latex/exam.cls`, same
+header) but its generator (`profesor pre-parcial`)
 is much simpler than the real exam's: no per-student shuffling, no
 prerequisites, no score-sum requirement — because nothing here is randomized
 or graded.
@@ -94,8 +98,8 @@ there's no requirement that the total add up to 50 — this document isn't
 graded. A pre-parcial may also leave its questions unscored with
 `\question{}{...}`, which prints "Pregunta N:" with no décimas.
 `document_title` in `config.toml` replaces the default "Ejemplo de examen N"
-title (and PDF name), and `exam_rules = false` drops the instructions and
-integrity block, so the first question follows the title on page 1.
+title (and PDF name), and `exam_rules = false` drops the
+reference to the exam policies and the name line.
 
 `make preparcialN` — e.g. `make preparcial1` runs
 `exams/pre-parcial-1/config.toml` through `profesor pre-parcial --compile`,
