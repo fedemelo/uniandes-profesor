@@ -4,6 +4,7 @@ use std::process::ExitCode;
 use anyhow::Result;
 use clap::{Parser, Subcommand, ValueEnum};
 use profesor::autograder::commands;
+use profesor::brightspace;
 use profesor::clean::clean;
 use profesor::course::Offering;
 use profesor::exams::{exam, pre_parcial};
@@ -39,6 +40,8 @@ enum Command {
     SplitCases(commands::SplitOptions),
     /// Run one solution against a directory of test cases
     Verify(commands::VerifyOptions),
+    /// Build the zip that creates this offering's course in Brightspace
+    Brightspace,
     /// Delete the files LaTeX leaves behind
     Clean,
     /// Write the offering's LaTeX config and print a TeX search path
@@ -71,6 +74,15 @@ fn run(command: &Command) -> Result<()> {
         Command::Complexity(options) => commands::check_complexity(options),
         Command::SplitCases(options) => commands::split_cases(options),
         Command::Verify(options) => commands::verify(options),
+        Command::Brightspace => {
+            let offering = Offering::current()?;
+            let path = brightspace::build(&offering)?;
+            println!("Wrote {}", path.display());
+            for name in brightspace::group_assignments(&offering)? {
+                println!("After importing, make '{name}' a group assignment");
+            }
+            Ok(())
+        }
         Command::Clean => {
             let removed = clean(&env::current_dir()?)?;
             println!("Removed {removed} LaTeX byproducts");
