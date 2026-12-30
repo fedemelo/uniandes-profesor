@@ -27,7 +27,7 @@ struct Target {
     /// A homework (e.g. 2-dividir-y-conquistar) or a project part (e.g. parte-1)
     assignment: String,
     /// A Brightspace export zip, or a folder with one unpacked folder per submission; defaults to
-    /// the only zip in autograder/submissions/<assignment>/
+    /// the only zip in the assignment's estudiantes/entregas/
     #[arg(long)]
     submissions: Option<PathBuf>,
 }
@@ -89,27 +89,26 @@ fn parse_seconds(text: &str) -> Result<Duration, String> {
 struct Session {
     assignment: Assignment,
     source: PathBuf,
-    /// Holds student data, so offerings must keep it out of git.
-    data_dir: PathBuf,
+    grading_dir: PathBuf,
 }
 
 impl Session {
     fn open(target: &Target) -> Result<Self> {
         let offering = Offering::current()?;
         let assignment = Assignment::find(&target.assignment, &offering.root)?;
-        let data_dir = offering.root.join("autograder");
+        let students_dir = assignment.students_dir();
         let source = match &target.submissions {
             Some(source) => source
                 .canonicalize()
                 .with_context(|| format!("no such submissions: {}", source.display()))?,
-            None => only_zip_in(&data_dir.join("submissions").join(&assignment.slug))?,
+            None => only_zip_in(&students_dir.join("entregas"))?,
         };
-        Ok(Self { assignment, source, data_dir })
+        Ok(Self { assignment, source, grading_dir: students_dir.join("calificacion") })
     }
 
     /// Unpacks the submissions into a fresh scratch directory.
     fn load_submissions(&self, work_name: &str) -> Result<Vec<Submission>> {
-        let work_dir = self.data_dir.join("work").join(work_name);
+        let work_dir = self.grading_dir.join("work").join(work_name);
         if work_dir.exists() {
             fs::remove_dir_all(&work_dir)?;
         }
@@ -121,7 +120,7 @@ impl Session {
     }
 
     fn run_files(&self) -> Result<RunFiles> {
-        RunFiles::new(&self.data_dir.join("results"), &self.assignment.slug)
+        RunFiles::new(self.grading_dir.join("autograder"))
     }
 
     fn provenance(&self, params: serde_json::Value) -> Result<Provenance> {
@@ -193,7 +192,7 @@ pub fn grade(options: &GradeOptions) -> Result<()> {
         Some(timeout) => timeout,
         None => calibrate(session.assignment.reference_solution()?, &cases)?,
     };
-    let submissions = session.load_submissions(&session.assignment.slug)?;
+    let submissions = session.load_submissions("grade")?;
 
     println!("Grading {} submissions against {} cases...\n", submissions.len(), cases.len());
     let results = grade_all(submissions.clone(), &cases, timeout, options.workers, &Docker);
@@ -225,8 +224,7 @@ pub fn check_complexity(options: &ComplexityOptions) -> Result<()> {
         .complexity
         .as_ref()
         .context("the assignment has no [complexity] in its grading.toml")?;
-    let submissions =
-        session.load_submissions(&format!("{}-complexity", session.assignment.slug))?;
+    let submissions = session.load_submissions("complexity")?;
     Docker.warm_up()?;
     session.check_complexity(input, &submissions, &options.sizes, &session.run_files()?)
 }

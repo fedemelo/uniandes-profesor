@@ -9,6 +9,7 @@ use regex::Regex;
 use serde::Deserialize;
 
 use crate::course::load_toml;
+use crate::files::PRIVATE_DIR;
 
 static HOMEWORK: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(\d+)-").expect("the homework pattern is valid"));
@@ -124,6 +125,11 @@ impl Assignment {
             directory,
             grading,
         })
+    }
+
+    /// Where everything about the students' work goes, which offerings must keep out of git.
+    pub fn students_dir(&self) -> PathBuf {
+        self.directory.join(PRIVATE_DIR)
     }
 
     pub fn tests_dir(&self) -> PathBuf {

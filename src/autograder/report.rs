@@ -1,7 +1,7 @@
 //! Prints results and saves them as CSV and JSON.
 
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use anyhow::Result;
 use jiff::Timestamp;
@@ -18,8 +18,7 @@ pub struct RunFiles {
 }
 
 impl RunFiles {
-    pub fn new(results_dir: &Path, slug: &str) -> Result<Self> {
-        let directory = results_dir.join(slug);
+    pub fn new(directory: PathBuf) -> Result<Self> {
         fs::create_dir_all(&directory)?;
         let stamp = Timestamp::now().strftime("%Y%m%dT%H%M%SZ").to_string();
         Ok(Self { directory, stamp })
