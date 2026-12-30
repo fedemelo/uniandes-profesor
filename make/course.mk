@@ -134,10 +134,10 @@ pys:
 # Renders it to HTML and pushes that onto the clipboard
 # as rich text), so pasting into Brightspace's editor works
 
-# Reviews (any .md under a reviews/ directory) are written as plain text:
+# Feedback (any .md under an estudiantes/ directory) are written as plain text:
 # every newline is meant as a line break and lists follow their heading line
 # directly. Announcements are real markdown, where those would change output.
-REVIEW_MARKDOWN := markdown+hard_line_breaks+lists_without_preceding_blankline
+FEEDBACK_MARKDOWN := markdown+hard_line_breaks+lists_without_preceding_blankline
 
 # VS Code's terminal drag sometimes drops the '&' from filenames, so if the
 # exact path doesn't exist, fall back to matching a .md file in the same
@@ -159,7 +159,7 @@ FORCE:
 		target="$$match"; \
 	fi; \
 	html="/tmp/$$(basename "$${target%.md}").html"; \
-	case "$$target" in */reviews/*) from="$(REVIEW_MARKDOWN)";; *) from=markdown;; esac; \
+	case "$$target" in */estudiantes/*) from="$(FEEDBACK_MARKDOWN)";; *) from=markdown;; esac; \
 	pandoc "$$target" -f "$$from" --mathml -o "$$html" --standalone; \
 	osascript -e "set the clipboard to (read (POSIX file \"$$html\") as «class HTML»)"; \
 	echo "Copied '$$target' as rich text to clipboard"
