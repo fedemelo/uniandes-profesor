@@ -30,10 +30,10 @@ again by the student themselves.
 Drop that zip, unmodified, into:
 
 ```
-autograder/submissions/<homework-slug>/
+homework/<homework-slug>/estudiantes/entregas/
 ```
 
-e.g. `autograder/submissions/2-dividir-y-conquistar/Tarea semana 2 ... .zip`. Exactly one zip
+e.g. `homework/2-dividir-y-conquistar/estudiantes/entregas/Tarea semana 2 ... .zip`. Exactly one zip
 should live in that folder at a time.
 
 ### Late / off-Brightspace submissions
@@ -42,7 +42,7 @@ For students who send you their work another way instead of through Brightspace,
 student's zip (whatever they sent you, as-is) into:
 
 ```
-autograder/submissions/<homework-slug>/late-submissions/
+homework/<homework-slug>/estudiantes/entregas/late-submissions/
 ```
 
 one zip per student. These zips don't carry Brightspace's `id-course - Name - timestamp` folder
@@ -68,8 +68,8 @@ duplicate by hand.
 make grade A=2-dividir-y-conquistar
 ```
 
-Run from the offering's root. This extracts the zip into `autograder/work/` (scratch, wiped on every
-run), locates each student's code file, detects its language, compiles it if needed, and runs
+Run from the offering's root. This extracts the zip into the homework's `estudiantes/calificacion/work/`
+(scratch, wiped on every run), locates each student's code file, detects its language, compiles it if needed, and runs
 it against every `homework/2-dividir-y-conquistar/tests/case_*.in` fixture inside a fresh
 container per run (`--rm`, `--network none`, memory/CPU/PID limits, no new privileges, dropped
 capabilities). Submissions are graded concurrently (`--workers`, default 8); test cases within one
@@ -79,12 +79,12 @@ the concurrent load, a stall on the host can push even a 0.3s case past the dead
 
 The per-test-case timeout is auto-calibrated from the reference solution's own slowest case
 (20x margin) unless `--timeout` is passed explicitly. A pass/fail summary prints to stdout;
-`autograder/results/<homework-slug>/<timestamp>.csv` (gradebook-friendly summary),
+in the homework's `estudiantes/calificacion/autograder/`, `<timestamp>.csv` (gradebook-friendly summary),
 `<timestamp>.json` (per-case pass/fail, elapsed time, return code), and `<timestamp>-meta.json`
 (run provenance, see below) are all saved together.
 
 Useful flags: `--timeout`, `--submissions` (a zip or folder to grade instead of auto-discovering the
-zip in `submissions/`), `--workers`.
+zip in `estudiantes/entregas/`), `--workers`.
 
 ### Complexity check
 
@@ -120,7 +120,7 @@ Two things usually differ from a homework:
   each subfolder is one submission, named after the folder:
 
   ```
-  make grade A=parte-1 ARGS="--submissions proyectos/parte-1/student-submissions"
+  make grade A=parte-1 ARGS="--submissions proyectos/parte-1/estudiantes/entregas"
   ```
 
   The folders are copied into `work/` before anything else happens, so the originals stay
@@ -178,5 +178,4 @@ themselves if Docker isn't running or the image isn't built.
 
   An input with another shape needs a new `Scaler` variant in `src/autograder/assignment.rs`.
 - `Assignment::find` maps a slug to its folder and reference solution.
-- The offering's `autograder/` folder (`submissions/`, `work/`, `results/`) must be gitignored: it holds
-  real student names and code.
+- Every `estudiantes/` folder must be gitignored: it holds real student names and code.
