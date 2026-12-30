@@ -45,8 +45,8 @@ HOMEWORK_DIRS := $(sort $(shell find homework -mindepth 1 -maxdepth 1 -type d -n
 HOMEWORK_NUMS := $(foreach d,$(HOMEWORK_DIRS),$(word 1,$(subst -, ,$(notdir $(d)))))
 $(foreach d,$(HOMEWORK_DIRS),$(eval HOMEWORK_DIR_$(word 1,$(subst -, ,$(notdir $(d)))) := $(d)))
 
-# quizzes/N-slug/ -> N, derived from each directory's numeric prefix
-QUIZ_DIRS := $(sort $(shell find quizzes -mindepth 1 -maxdepth 1 -type d -name '[0-9]*' 2>/dev/null))
+# quizzes/N-slug/ -> N, derived from each directory's numeric prefix. Some quizzes have no source here.
+QUIZ_DIRS := $(patsubst %/tex/quiz,%,$(sort $(wildcard quizzes/[0-9]*/tex/quiz)))
 QUIZ_NUMS := $(foreach d,$(QUIZ_DIRS),$(word 1,$(subst -, ,$(notdir $(d)))))
 $(foreach d,$(QUIZ_DIRS),$(eval QUIZ_DIR_$(word 1,$(subst -, ,$(notdir $(d)))) := $(d)))
 
