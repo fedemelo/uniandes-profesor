@@ -58,7 +58,7 @@ $(foreach d,$(PROJECT_DIRS),$(eval PROJECT_DIR_$(word 2,$(subst -, ,$(notdir $(d
 # hw1..hwN, qz1..qzN and py1..pyN are deliberately left out: listing them
 # here would give each an empty explicit rule that shadows the hw%/qz%/py%
 # pattern rules below, since they'd never gain a recipe of their own.
-.PHONY: course-docs guides hws qzs pys clean grade complexity split-cases autograder-image $(COURSE_DOCS) $(GUIDES)
+.PHONY: course-docs guides hws qzs pys clean grade complexity split-cases autograder-image bloque-neon $(COURSE_DOCS) $(GUIDES)
 
 $(COURSE_DOCS):
 	mkdir -p course-docs/$@
@@ -182,6 +182,10 @@ split-cases:
 
 autograder-image:
 	docker build -t uniandes-autograder $(BASE)/docker
+
+# The zip that creates this offering's course in Brightspace (docs/bloque-neon.md).
+bloque-neon:
+	$(PROFESOR) brightspace
 
 clean:
 	$(PROFESOR) clean
